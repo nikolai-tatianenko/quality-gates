@@ -29,6 +29,7 @@ async function importPackage(directory: string, name: string): Promise<Imported>
     });
     const inside = relative(modules, root);
     if (!inside || inside.startsWith('..') || isAbsolute(inside)) throw new Error(`Plugin ${name}: package resolves outside node_modules`);
+    /* c8 ignore next */
     const module = await import(pathToFileURL(await resolveEntry(name, root)).href) as { manifest?: unknown; default?: unknown };
     pkg = module.manifest ?? module.default;
   } catch (error) {

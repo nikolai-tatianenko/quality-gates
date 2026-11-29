@@ -22,7 +22,7 @@ function locate(testcase: Record<string, unknown>, stack: string, cwd: string): 
   const classname = typeof testcase['@_classname'] === 'string' && FILE_NAME.test(testcase['@_classname']) ? inside(testcase['@_classname'], cwd) : undefined;
   const file = attribute ?? (frames.length && !classname ? frames[0]!.file : classname);
   if (file === undefined) return {};
-  const line = Number(testcase['@_line']) > 0 && attribute ? Number(testcase['@_line']) : frames.find(frame => frame.file === file)?.line ?? (file === frames[0]?.file ? frames[0]!.line : undefined);
+  const line = Number(testcase['@_line']) > 0 && attribute ? Number(testcase['@_line']) : frames.find(frame => frame.file === file)?.line;
   return { file, ...(line ? { line } : {}) };
 }
 /** JUnit XML: every `<testcase>` with a `<failure>` or `<error>` becomes an error finding. */

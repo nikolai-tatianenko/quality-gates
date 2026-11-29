@@ -224,7 +224,7 @@ export function tidyMessage(text: string): string {
   const frame = STACK_FRAME.exec(plain);
   if (!frame) return plain || text;
   const lines = (line: string) => line.split(/\r?\n/).map(part => part.trim()).filter(Boolean);
-  return lines(plain.slice(0, frame.index))[0] ?? lines(plain)[0] ?? text;
+  return lines(plain.slice(0, frame.index))[0] ?? lines(plain)[0]!; // a matched frame is non-blank text, so `plain` has a first line
 }
 /** "56 tests passed", or the split when something failed or was skipped; shown next to a gate that parsed a test report. */
 export function countsLine({ passed, failed, skipped }: Counts): string {

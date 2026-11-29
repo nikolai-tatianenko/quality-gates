@@ -133,6 +133,8 @@ export default function Launcher({ transport, navigate = (url: string) => window
     choose: (path, mode) => void call<Prompt>('project.prepare', { path, mode }, prompt => ({ prompt })),
     browse: () => void transport.pickFolder().then(chosen => { if (chosen) return call<Prompt>('project.prepare', { path: chosen, mode: 'launch' }, prompt => ({ prompt })); }, error => patch({ error: messageOf(error) })),
     accept: attach => {
+      // The dialog that calls this is only rendered while a prompt exists, so this guard only narrows the type.
+      /* c8 ignore next */
       const prompt = model.prompt; if (!prompt) return;
       patch({ prompt: null });
       void call<HostState>('project.start', { promptId: prompt.promptId, accepted: true, ...attach }, state => ({ state, lastRun: null }));

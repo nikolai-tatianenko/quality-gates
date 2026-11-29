@@ -61,9 +61,10 @@ async function workspaceScripts(directory: string, manifest: Manifest): Promise<
 export async function countTestFiles(directory: string, limit = LARGE_RUN_FILES * 4): Promise<number> {
   let count = 0; const pending = [directory];
   while (pending.length && count < limit) {
-    const entries = await readdir(pending.pop()!, { withFileTypes: true }).catch(() => []);
+    const current = pending.pop()!;
+    const entries = await readdir(current, { withFileTypes: true }).catch(() => []);
     for (const entry of entries) {
-      if (entry.isDirectory() && !SKIPPED_DIRECTORIES.has(entry.name)) pending.push(join(entry.parentPath ?? directory, entry.name));
+      if (entry.isDirectory() && !SKIPPED_DIRECTORIES.has(entry.name)) pending.push(join(current, entry.name));
       else if (entry.isFile() && TEST_FILE.test(entry.name)) count++;
     }
   }

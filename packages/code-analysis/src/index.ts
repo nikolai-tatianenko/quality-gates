@@ -5,7 +5,7 @@ import { relative } from 'node:path';
 import { analyzePython } from './python.js';
 
 export interface AnalysisFinding {
-  file: string; line?: number; column?: number; rule: string | null;
+  file: string; line: number; column: number; rule: string | null;
   severity: number; message: string;
 }
 export interface AnalysisOptions { cwd?: string; patterns?: string[]; language?: 'typescript' | 'python'; ruffPath?: string; signal?: AbortSignal }

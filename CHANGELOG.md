@@ -2,6 +2,8 @@
 
 ## Unreleased — local workspace and analysis
 
+- Coverage gate is now 100% for lines, statements, functions and branches (was 95% for branches). About 130 untested branches got tests in `tests/branches-*.test.ts`; 17 `c8 ignore` markers remain on code the types make unreachable or on lazy `import()` continuations, each with a reason. A few dead fallbacks were removed (for example `AnalysisFinding.line` and `column` are now required).
+
 - The dashboard breadcrumb names the project folder (`Workspace / acme-app / Overview`): only the last folder segment, never the full path. README now opens with a dashboard GIF and screenshots taken on a neutral demo project.
 
 - T-086: the live view erases its rows using the real terminal size. With more gates than terminal rows it draws one row fewer than the height (running gates first, then `+N more`), rows that wrapped after the terminal was made narrower are counted when erasing, and a resize redraws. A history warning is printed after the rows are erased and the cursor is restored. The pty tests now assert exit codes 0 and 130.

@@ -6,6 +6,8 @@ export async function startDashboard(configPath: string, assets: string): Promis
   const dashboard = createDashboard(configPath, assets);
   await new Promise<void>((resolve, reject) => { dashboard.server.once('error', reject); dashboard.server.listen(0, '127.0.0.1', resolve); });
   const address = dashboard.server.address();
+  // A TCP server that just started listening always reports an address object; the fallback is only for the types.
+  /* c8 ignore next */
   const port = typeof address === 'object' && address ? address.port : 0;
   return { url: `http://127.0.0.1:${port}/`, close: () => dashboard.close() };
 }

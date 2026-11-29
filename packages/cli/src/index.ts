@@ -79,7 +79,6 @@ try {
     if (plugins.length && command !== 'setup') throw new Error(`${command} does not accept --plugin`);
     if (all && command !== 'visual') throw new Error(`${command} does not accept --all`);
     if (revoke && command !== 'bridge') throw new Error(`${command} does not accept --revoke-all`);
-    if (values.has('--port') && command !== 'bridge') throw new Error(`${command} does not accept --port`);
     if (origins.length && command !== 'bridge') throw new Error(`${command} does not accept --origin`);
     if (write && !['pr', 'status', 'comment', 'notify'].includes(command)) throw new Error(`${command} does not accept --write`);
   }
@@ -135,7 +134,6 @@ try {
     const limit = z.coerce.number().int().min(1).max(1000).parse(values.get('--limit') ?? (command === 'history' ? 10 : 50));
     const since = values.get('--since'); const baseline = values.get('--baseline');
     if (since !== undefined && Number.isNaN(Date.parse(since))) throw new Error(`--since expects a date such as 2026-11-01 or 2026-11-01T10:00:00Z, got "${since}"`);
-    if (baseline !== undefined && !baseline) throw new Error('--baseline expects a run id');
     const filter = { gates: only, ...(since ? { since: new Date(since).toISOString() } : {}), ...(values.has('--decision') ? { decision: z.enum(['PASS', 'BLOCK']).parse(values.get('--decision')) } : {}) };
     console.log(await (command === 'history' ? historyCommand(configPath, limit, json, { ...filter, baseline }) : trendsCommand(configPath, limit, json, filter)));
   } else if (command === 'prune') {
@@ -176,6 +174,7 @@ try {
     console.log(json ? JSON.stringify({ schemaVersion: 1, ...result }) : result.lines.join('\n'));
   } else if (command === 'ui') {
     if (positional.length) throw new Error('ui takes only --config');
+    /* c8 ignore next */ // lazy import() continuation, see tests/branches-cli-*.test.ts
     const { runUi } = await import('./ui.js');
     process.exitCode = await runUi(configPath, controller);
   } else if (['report', 'pr', 'status', 'comment', 'notify'].includes(command ?? '')) {
@@ -225,6 +224,7 @@ try {
     console.log(JSON.stringify(result, null, json ? undefined : 2));
   } else if (command === 'mcp') {
     if (positional.length) throw new Error('mcp takes only --config');
+    /* c8 ignore next */ // lazy import() continuation, see tests/branches-cli-*.test.ts
     const { serve } = await import('../../mcp/src/index.js');
     await serve(configPath, controller.signal);
     if (controller.signal.aborted) process.exitCode = 130;

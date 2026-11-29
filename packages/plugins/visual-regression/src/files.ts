@@ -53,7 +53,7 @@ export async function listPngs(label: string, directory: string): Promise<Listin
   const entries = await readdir(directory, { withFileTypes: true }).catch(() => []);
   const times = new Map<string, number>();
   for (const entry of entries) if (entry.isFile()) times.set(entry.name, (await stat(join(directory, entry.name))).mtimeMs);
-  return indexEntries(label, directory, entries, name => times.get(name) ?? 0);
+  return indexEntries(label, directory, entries, name => times.get(name)!); // only regular files reach here, and each was timed above
 }
 /** Reads a regular file without following a symlink at the last path part, refusing files over the size limit. */
 export async function readImageFile(path: string): Promise<Buffer> {

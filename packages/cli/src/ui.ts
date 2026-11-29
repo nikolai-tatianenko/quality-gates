@@ -11,6 +11,8 @@ export function uiRefusal(stdin: Terminal, stdout: Terminal, env: Record<string,
 
 export interface UiModule { startUi(configPath: string, signal: AbortSignal, io: { stdin: NodeJS.ReadStream; stdout: NodeJS.WriteStream }): Promise<number> }
 /** Loads the Ink screen lazily: the plain commands never pay for it, and a build without it says so. */
+// c8 reports the failure continuation of a lazy import() as an uncovered branch whenever any other process imports successfully; the failure is tested in tests/branches-cli-*.test.ts.
+/* c8 ignore next */
 export async function loadUi(load: () => Promise<UiModule> = () => import('../../ink-ui/src/index.js')): Promise<UiModule> {
   try { return await load(); }
   catch (error) {

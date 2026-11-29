@@ -26,6 +26,8 @@ export async function resolveFolder(configPath: string, kind: FolderKind, runId?
   const folder = join(reports, runId);
   if (!(await lstat(folder).catch(() => undefined))?.isDirectory()) throw new Error('This run has no evidence folder.');
   const real = await realpath(folder);
+  // Defence against the folder being swapped for a link between the lstat above and this realpath; not reproducible without a race.
+  /* c8 ignore next */
   if (!real.startsWith(reports + sep)) throw new Error('This run has no evidence folder.');
   return real;
 }

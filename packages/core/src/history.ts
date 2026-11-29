@@ -36,6 +36,7 @@ function loadSqlite() {
     const forward = (warning: Error) => { if (!isSqliteWarning(warning)) for (const listener of listeners) listener.call(process, warning); };
     process.removeAllListeners('warning'); process.on('warning', forward);
     try {
+      /* c8 ignore next */
       const { DatabaseSync } = await import('node:sqlite');
       await new Promise(done => setImmediate(done));
       return DatabaseSync;

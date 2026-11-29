@@ -15,7 +15,7 @@ try {
   // ESLint-compatible JSON can be consumed by QualityGate's ESLint gate plugin.
   if (json) console.log(JSON.stringify(result.results));
   else {
-    for (const issue of result.findings) console.log(`${issue.file}:${issue.line ?? 1}:${issue.column ?? 1} ${issue.rule ?? 'parse'} ${issue.message}`);
+    for (const issue of result.findings) console.log(`${issue.file}:${issue.line}:${issue.column} ${issue.rule ?? 'parse'} ${issue.message}`);
     console.log(`${result.decision}: ${result.findings.length} code analysis findings`);
   }
   process.exitCode = result.decision === 'BLOCK' ? 1 : 0;

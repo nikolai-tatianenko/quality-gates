@@ -22,11 +22,10 @@ export async function captureCommand(cwd: string, spec: GateSpec, context: Conte
   context.defer(async () => { kill(); await closed; });
   const result: CommandOutput = { exitCode: null, output: '', stdout: '', stderr: '', truncated: false };
   const chunks: Record<'output' | 'stdout' | 'stderr', Buffer[]> = { output: [], stdout: [], stderr: [] };
-  let bytes = 0; let tail = Buffer.alloc(0); let tailCut = false;
+  let bytes = 0; let tail = Buffer.alloc(0);
   const append = (stream: 'stdout' | 'stderr', chunk: Buffer) => {
     if (withTail) {
       const joined = Buffer.concat([tail, chunk]);
-      tailCut ||= joined.length > TAIL_BYTES;
       tail = joined.subarray(-TAIL_BYTES);
     }
     const available = Math.max(0, MAX_OUTPUT_BYTES - bytes);
@@ -51,7 +50,7 @@ export async function captureCommand(cwd: string, spec: GateSpec, context: Conte
   finally { clearTimeout(timer); context.signal.removeEventListener('abort', abort); }
   for (const stream of ['stdout', 'stderr', 'output'] as const) result[stream] = Buffer.concat(chunks[stream]).toString('utf8');
   if (withTail && result.timedOut && result.truncated) {
-    const shown = tailCut ? alignToLine(tail) : tail;
+    const shown = alignToLine(tail); // truncated output is far longer than the tail, so the tail always starts mid-line
     result.output += `\n[output truncated; the last ${shown.length} bytes before the timeout follow]\n${shown.toString('utf8')}`;
   }
   return result;

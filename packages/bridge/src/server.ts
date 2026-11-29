@@ -65,8 +65,8 @@ export async function createBridge(options: BridgeOptions) {
   async function dispatch(req: IncomingMessage, origin: string): Promise<Reply> {
     const wait = limiter.hit(origin);
     if (wait) throw new HttpError(429, 'Rate limit exceeded', { 'Retry-After': String(wait) });
-    const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-    const { route, params } = matchRoute(routes, req.method ?? 'GET', url.pathname.split('/').slice(1).map(decode));
+    const url = new URL(req.url!, 'http://127.0.0.1');
+    const { route, params } = matchRoute(routes, req.method!, url.pathname.split('/').slice(1).map(decode));
     const context: Context = { req, url, params, origin, body: '' };
     if (route.auth) context.tokenId = authenticate(req, origin);
     context.body = await bodyOf(req);

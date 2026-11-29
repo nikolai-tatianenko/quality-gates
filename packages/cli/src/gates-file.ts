@@ -35,6 +35,7 @@ export async function readGatesFile(path: string): Promise<DetectedGate[]> {
   try {
     const file = resolve(path);
     const data: unknown = ['.mjs', '.js', '.cjs'].includes(extname(file))
+      /* c8 ignore next */ // lazy import() continuation, see tests/branches-cli-*.test.ts
       ? ((m: Record<string, unknown>) => m['gates'] ?? m['default'])(await import(pathToFileURL(file).href) as Record<string, unknown>)
       : JSON.parse(await readFile(file, 'utf8'));
     const gates = entries(data).map(toGate);

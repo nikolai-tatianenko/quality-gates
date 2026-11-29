@@ -97,7 +97,10 @@ export async function fixGates(configPath: string, signal: AbortSignal, options:
   const was = new Map(before?.gates.map(gate => [gate.id, gate.decision]));
   return { schemaVersion: 1, warnings, run, ...(dirty ? { diffStat: await diffStat(directory) } : {}),
     gates: done.map(({ id, gate, exitCode, error }) => ({ id, fix: gate.fix!, fixExitCode: exitCode, ...(error ? { fixError: error } : {}),
-      ...(was.has(id) ? { before: was.get(id) } : {}), ...(after.has(id) ? { after: after.get(id) } : {}) })) };
+      ...(was.has(id) ? { before: was.get(id) } : {}),
+      // Every selected gate is in the re-run (an interrupt marks it skipped instead of dropping it), so `after` is always present; kept as a type guard.
+      /* c8 ignore next */
+      ...(after.has(id) ? { after: after.get(id) } : {}) })) };
 }
 
 /** Text for `qualitygate fix`: one line per gate with its decision before and after, then the diff stat. */
