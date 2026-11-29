@@ -33,7 +33,7 @@
     "smoke:portless": "node scripts/portless-smoke.mjs",
     "verify:hooks": "node scripts/verify-hooks.mjs"
   },
-  "author": "QualityGate contributors",
+  "author": "Nikolai Tatianenko",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

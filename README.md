@@ -162,4 +162,4 @@ pnpm smoke:dashboard  # real Chrome: BLOCK → fix → PASS
 The dashboard has no authentication and belongs on loopback only. Private reporting: [SECURITY.md](SECURITY.md).
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-MIT licensed, see [LICENSE](LICENSE). Copyright (c) 2026 QualityGate contributors; keep the notice in copies and forks.
+MIT licensed, see [LICENSE](LICENSE). Copyright (c) 2026 Nikolai Tatianenko; keep the notice in copies and forks.
