@@ -19,13 +19,13 @@ No package is published to npm by these commands; the tarball and its `.sha256` 
 
 ```sh
 mkdir -p tools
-cp .packages/0.1.0/qualitygate-toolbox-0.1.0.tgz .packages/0.1.0/qualitygate-toolbox-0.1.0.tgz.sha256 tools/
-(cd tools && shasum -a 256 -c qualitygate-toolbox-0.1.0.tgz.sha256)
-pnpm add -D ./tools/qualitygate-toolbox-0.1.0.tgz
+cp .packages/0.2.0/qualitygate-toolbox-0.2.0.tgz .packages/0.2.0/qualitygate-toolbox-0.2.0.tgz.sha256 tools/
+(cd tools && shasum -a 256 -c qualitygate-toolbox-0.2.0.tgz.sha256)
+pnpm add -D ./tools/qualitygate-toolbox-0.2.0.tgz
 ```
 
 Keep the archive at this repository-relative path so another checkout/CI runner
-can install it. Commit `tools/qualitygate-toolbox-0.1.0.tgz`, `package.json` and
+can install it. Commit `tools/qualitygate-toolbox-0.2.0.tgz`, `package.json` and
 the target project's lockfile. The CLI package does not include the dashboard
 server/assets; the dashboard runs from the QualityGate source checkout.
 

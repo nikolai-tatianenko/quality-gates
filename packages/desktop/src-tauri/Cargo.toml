@@ -1,7 +1,7 @@
 # Built on macOS with Rust 1.95 and Tauri 2.12; Cargo.lock is committed. An unsigned Windows debug bundle builds in CI (not started). See docs/DESKTOP.md.
 [package]
 name = "qualitygate-desktop"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
 

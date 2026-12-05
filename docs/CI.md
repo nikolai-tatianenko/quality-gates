@@ -18,9 +18,9 @@ repository-local path, rather than an absolute path:
 
 ```sh
 mkdir -p tools
-cp .packages/0.1.0/qualitygate-toolbox-0.1.0.tgz .packages/0.1.0/qualitygate-toolbox-0.1.0.tgz.sha256 tools/
-(cd tools && shasum -a 256 -c qualitygate-toolbox-0.1.0.tgz.sha256)
-pnpm add -D ./tools/qualitygate-toolbox-0.1.0.tgz
+cp .packages/0.2.0/qualitygate-toolbox-0.2.0.tgz .packages/0.2.0/qualitygate-toolbox-0.2.0.tgz.sha256 tools/
+(cd tools && shasum -a 256 -c qualitygate-toolbox-0.2.0.tgz.sha256)
+pnpm add -D ./tools/qualitygate-toolbox-0.2.0.tgz
 ```
 
 Commit the tarball, package manifest, pnpm lockfile and `.qualitygate.yml` to your

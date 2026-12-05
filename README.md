@@ -57,7 +57,7 @@ pnpm pack:local                  # writes .packages/<version>/qualitygate-toolbo
 In the project you want to check, install the tarball, let QualityGate propose its gates and run them:
 
 ```sh
-pnpm add -D ./tools/qualitygate-toolbox-0.1.0.tgz
+pnpm add -D ./tools/qualitygate-toolbox-0.2.0.tgz
 pnpm exec qualitygate setup      # detects Node, Python, PHP, Unity, Playwright, Maestro; writes .qualitygate.yml
 pnpm exec qualitygate run
 ```

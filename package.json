@@ -1,6 +1,6 @@
 {
   "name": "qualitygate-toolbox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local quality gates for developers, CI and AI agents over MCP",
   "main": "dist/qualitygate.mjs",
   "scripts": {

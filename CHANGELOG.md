@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — local workspace and analysis
+## 0.2.0 — 2026-12-05 (not tagged, not published)
+
+- Release prep (T-039): every workspace package, the Chrome extension manifest and the Tauri shell (`tauri.conf.json`, `Cargo.toml`, `Cargo.lock`) are now version 0.2.0. No tag has been created or pushed and nothing was published; tagging and publishing are the owner's call (`docs/RELEASING.md`).
+
+- Dependencies: applied the compatible part of the weekly Dependabot group (chrome-launcher 1.2.3, lighthouse 13.6.0, yaml 2.9.1, puppeteer-core 25.18.1, React and React DOM 19.3.1, tsx 4.23.15, esbuild 0.28.2 in the workspace packages) and `cookie` 0.18.3 in the Tauri lockfile. Held back on purpose: portless 0.18 and @types/node 26 (need Node 24; the project supports Node 22), TypeScript 7, ESLint 10, Ink 8 and @types/jsdom 30 (majors that need their own migration).
 
 - Coverage gate is now 100% for lines, statements, functions and branches (was 95% for branches). About 130 untested branches got tests in `tests/branches-*.test.ts`; 15 `c8 ignore` markers remain on code the types make unreachable or on lazy `import()` continuations, each with a reason. A few dead fallbacks were removed (for example `AnalysisFinding.line` and `column` are now required).
 

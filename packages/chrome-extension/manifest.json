@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QualityGate",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Run your project's QualityGate Lighthouse and accessibility checks on the page you are looking at, through a local bridge on your own machine.",
   "minimum_chrome_version": "114",
   "action": { "default_title": "QualityGate", "default_popup": "popup.html" },

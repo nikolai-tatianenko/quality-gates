@@ -56,9 +56,9 @@ overwrite each other) and writes a `.sha256` file next to the tarball. Then, in 
 
 ```sh
 mkdir -p tools
-cp .packages/0.1.0/qualitygate-toolbox-0.1.0.tgz .packages/0.1.0/qualitygate-toolbox-0.1.0.tgz.sha256 tools/
-(cd tools && shasum -a 256 -c qualitygate-toolbox-0.1.0.tgz.sha256)
-pnpm add -D ./tools/qualitygate-toolbox-0.1.0.tgz
+cp .packages/0.2.0/qualitygate-toolbox-0.2.0.tgz .packages/0.2.0/qualitygate-toolbox-0.2.0.tgz.sha256 tools/
+(cd tools && shasum -a 256 -c qualitygate-toolbox-0.2.0.tgz.sha256)
+pnpm add -D ./tools/qualitygate-toolbox-0.2.0.tgz
 ```
 
 Keep the archive repository-relative so CI can install it. Commit it with the target
@@ -134,7 +134,7 @@ The repository ships one optional plugin of its own, [visual regression](VISUAL_
 ```sh
 pnpm exec qualitygate setup
 # without installing first, from a tarball:
-npx -p ./tools/qualitygate-toolbox-0.1.0.tgz qualitygate setup
+npx -p ./tools/qualitygate-toolbox-0.2.0.tgz qualitygate setup
 ```
 
 Use a terminating test command rather than watch mode. Add `.qualitygate/` and
@@ -456,8 +456,8 @@ quality policy available to people and agents through the same execution path.
 | Runtime | Node.js 22.23.4 baseline | CLI, service, MCP and dashboard backend |
 | Language | TypeScript 5.9.3 | Strict contracts and implementation |
 | Workspace | pnpm 11.28.9 | Monorepo, frozen installs and dependency policy |
-| Frontend | React / React DOM 19.2.0, CSS/SVG | Local dashboard with semantic theme tokens |
-| Terminal UI | Ink 7.1.1 on React 19.2.0 | `qualitygate ui` (bundled into `dist/qualitygate-ui.mjs`) |
+| Frontend | React / React DOM 19.3.1, CSS/SVG | Local dashboard with semantic theme tokens |
+| Terminal UI | Ink 7.1.1 on React 19.3.1 | `qualitygate ui` (bundled into `dist/qualitygate-ui.mjs`) |
 | Local routing | Vercel Portless 0.12.0 | Named `.localhost` URL, loopback proxy |
 | Build | esbuild 0.25.10, tsx 4.20.6 | Bundles and source execution |
 | Validation | Zod 3.25.76, YAML 2.8.1 | Versioned config/results |
