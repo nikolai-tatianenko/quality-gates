@@ -69,9 +69,13 @@ test('status --write reports a posted status and notify --write reports a sent m
   });
 });
 
-/** A preload that makes the dynamic import of `specifier` fail, as in an installation that lacks the optional module. */
-const failImport = (specifier: string) => `import { register } from 'node:module';
-register('data:text/javascript,' + encodeURIComponent(${JSON.stringify(`export async function resolve(specifier, context, next) { if (specifier === ${JSON.stringify(specifier)}) throw new Error('qg-test: cannot load ' + specifier); return next(specifier, context); }`)}));`;
+/**
+ * A preload that makes the dynamic import of `specifier` fail, as in an installation that lacks the optional module.
+ * It uses a synchronous in-thread hook: tsx 4.23.15 resolves relative `.js` specifiers before an
+ * asynchronous `register()` hook can see them (the old hook worked with 4.20.6). Hooks registered last run first.
+ */
+const failImport = (specifier: string) => `import { registerHooks } from 'node:module';
+registerHooks({ resolve(specifier, context, next) { if (specifier === ${JSON.stringify(specifier)}) throw new Error('qg-test: cannot load ' + specifier); return next(specifier, context); } });`;
 
 test('a lazily loaded command whose module cannot be imported fails with exit code 2', async () => {
   await tmp(async dir => {
