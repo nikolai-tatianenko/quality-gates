@@ -38,8 +38,8 @@ Order: parsers → ecosystems → external loading; each part ships on its own. 
 - [x] T-023: `plugins: [package]` in `.qualitygate.yml` loaded from the project's `node_modules`, validated against plugin schemas, duplicate ids rejected; `setup --plugin <package>` (repeatable); docs and `SECURITY.md` say plugins run unsandboxed
 - [ ] T-024: Acceptance on real projects: Unity client (`setup && run`, failing test yields a finding with file and line), Python server (`ruff` + `pytest` gates), Playwright failure with screenshot and trace in the evidence
 - [x] T-024a: Defects found by the first real-project acceptance run, fixed with tests: Unity gates racing each other (false BLOCK), JUnit findings without file/line, noisy finding messages (ANSI, flattened stacks), no test counts on PASS, empty log after a timeout. Still open for T-024: re-run on the real projects to confirm
-- [ ] T-025: Open a PR `features/october31` → `main` (merge is the owner's call); tag the next release only after CI is green
-- [ ] T-026: Re-verify and clear the stale session note that `pnpm smoke` and the stdio-close test fail with exit 2 (CI on `6c33b33` and `92e9943` passed); keep a ticket only if it reproduces
+- [ ] T-025: Docs, TODO and changelog match reality at 0.2.0 (done on `features/december5`, 2026-12-05). Still open and the owner's call: merge `features/december5` into `main`, then create and push the `v0.2.0` tag (the release workflow publishes from it)
+- [x] T-026: Closed, does not reproduce (2026-12-05). `pnpm smoke` exits 0 (seven scenarios, including the intended exit 2 for no-chrome, mixed, timeout and write-error), `pnpm verify:package` runs the same smoke against the installed tarball and exits 0, and the stdio-close tests (`tests/desktop-main.test.ts`, `tests/mcp-lifecycle.test.ts`, `tests/mcp.test.ts`) passed 5 of 5 repeated runs and in every full `pnpm check`. The old note most likely mistook the scenarios that are meant to exit 2 for a failure
 - [ ] T-027 (backlog, only after T-020/T-021): visual regression as a thin gate over Playwright screenshots, with explicit baseline updates and a missing baseline = BLOCK; not a custom comparer. Dashboard side done (reader, `GET /api/run/visual`, `GET /v1/visual`, Visual section; `pnpm smoke:dashboard` extended but not yet run in real Chrome); the plugin that writes `visual.json` and `qualitygate visual approve` are separate work
 - [x] T-027: visual regression as an optional plugin (`packages/plugins/visual-regression`, docs/VISUAL_REGRESSION.md): `type: visual` gate over screenshots your command writes, explicit `qualitygate visual approve`, missing baseline = BLOCK. Decision changed from the backlog note: it ships its own small PNG comparer (zero dependencies) instead of wrapping one. Open: a run with real Playwright; dashboard view of `visual.json`
 
@@ -77,7 +77,7 @@ Existing: `packages/ci` already updates PR/MR descriptions (GitHub, GitLab, Bitb
 - [ ] T-038: Connect the Unity project `unity-game` and the Python server (part of T-024, after Phase 2)
 
 ## Before an npm publish
-- [ ] T-039: New version, changelog and matching tag (`v0.1.0` is stale and unpushed); publish only on the owner's explicit go
+- [x] T-039: Version 0.2.0 everywhere (root, 26 workspace packages, extension manifest, Tauri shell) and the changelog section. No tag exists: `v0.1.0` is stale and unpushed, and `v0.2.0` is for the owner to create after the merge; publish only on the owner's explicit go
 - [x] T-040: Threat model for the CLI, dashboard, tunnel share and plugin loading (`docs/threat-model/`)
 - [x] T-041: Enable GitHub private vulnerability reporting on the repository (also Dependabot security updates, secret scanning and push protection; `.github/dependabot.yml`)
 - [x] T-042: Resolve or accept in `SECURITY.md` the zod 4 and minimatch advisories (7-day release-age policy applies, no overrides)
@@ -95,7 +95,7 @@ Publishing, renaming and merging to `main` are the owner's decisions and are not
 - [x] T-052: Test-review report `docs/TEST_REVIEW.md` (measured suite time, coverage gaps, isolation and duplication findings). The external quality-gate manifest is deliberately not committed: this repository keeps no tooling files of that kind. The four full-tier gates (smoke, smoke:dashboard, verify:hooks, verify:package) still need one run where Chrome and the network are available
 
 ### Distribution (QG-405, QG-704, QG-706–708)
-- [ ] T-053: Publish `qualitygate-toolbox` to npm with provenance and a release workflow; verify `npx` / `pnpm dlx` clean install on macOS and Linux (owner approves the first publish)
+- [ ] T-053: Publish `qualitygate-toolbox` to npm with provenance and a release workflow. Done: `.github/workflows/release.yml` (tag `v*.*.*` only, checks tag = package.json version and commit on main, `pnpm check`, `verify:package`, then `npm publish --provenance` of the packed tarball), tarball contents checked, `npx` and `pnpm dlx` clean install from the tarball verified on macOS, `SECURITY.md` matches `pnpm audit`. Open: the repository secret `NPM_TOKEN`, the first run of the workflow (unverified until a tag is pushed), a Linux `npx` / `pnpm dlx` check, and the owner's approval of the first publish
 - [ ] T-054: Rename the GitHub repository from `qualitygate` to match the product (GitHub redirects the old URL); update README links, remote, badges and package metadata
 - [ ] T-055: Public example repository and README badges (CI, license, npm version)
 - [ ] T-056: Plugin authoring tutorial, generator (`create-qualitygate-plugin`) and compatibility matrix (QG-705, QG-1007)
