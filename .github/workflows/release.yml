@@ -1,0 +1,73 @@
+# Publishes qualitygate-toolbox to npm with provenance. It runs only when a version tag (vX.Y.Z) is pushed;
+# no branch push, pull request or manual dispatch can start it. Creating and pushing the tag is the owner's decision
+# (docs/RELEASING.md). The job refuses to publish unless the tag matches package.json and the tagged commit is on main.
+# Needs the repository secret NPM_TOKEN (an npm automation token for this package); id-token: write lets npm sign the
+# provenance statement with GitHub's OIDC identity.
+name: Release
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+permissions:
+  contents: read
+env:
+  HUSKY: '0'
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The tag must match package.json and be on main
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $expected" >&2
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Tagged commit $GITHUB_SHA is not on main" >&2
+            exit 1
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://registry.npmjs.org'
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ruff==0.9.2
+      - run: pnpm check
+      - uses: browser-actions/setup-chrome@v2
+        id: chrome
+        with:
+          chrome-version: stable
+          install-dependencies: true
+      - run: pnpm verify:package
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          QUALITYGATE_CHROME_NO_SANDBOX: '1'
+      - name: Point package.json at this repository (the provenance statement must match it)
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.repository = { type: 'git', url: 'git+https://github.com/' + process.env.GITHUB_REPOSITORY + '.git' };
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\\n');
+          "
+      - name: Pack the tarball
+        run: pnpm pack --pack-destination "$RUNNER_TEMP/tarball"
+      # npm refuses to run inside this checkout (devEngines pins pnpm), so publish the packed tarball from outside it.
+      - name: Publish with provenance
+        working-directory: ${{ runner.temp }}/tarball
+        run: npm publish ./qualitygate-toolbox-*.tgz --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,6 +1,6 @@
 # Security policy
 
-QualityGate is an early 0.1.x release. Fixes target the latest version; older releases
+QualityGate is an early 0.2.x release. Fixes target the latest version; older releases
 do not receive separate security backports.
 
 ## Execution boundary
@@ -134,25 +134,37 @@ The STRIDE analysis for the CLI, dashboard, tunnel share, CI publishers and plug
 
 ## Known dependency advisories
 
-`pnpm audit --prod` (2026-11-23) reports one advisory; `pnpm audit` adds two dev-only ones.
+`pnpm audit --prod` (2026-12-05) reports 4 advisories (1 high, 2 moderate, 1 low); `pnpm audit` adds
+two dev-only moderate ones from `glob`. Every one is listed here.
 
-- Resolved: `zod` is on 4.6.7 (the memory-exhaustion advisory is fixed in 4.6.6), and the
-  repository's own `pnpm` is 11.28.9 (the pnpm tooling advisories are fixed in 11.11). A second
-  zod 3.x copy remains only under `puppeteer-core` (a development dependency, not shipped).
-- Accepted: `minimatch` (denial of service via glob amplification) reaches the runtime through
-  ESLint in `@qualitygate/code-analysis`. ESLint 9 requires `minimatch` 3.x, the patched line
-  (11.x) is a different major, and the policy forbids dependency overrides. Patterns come from
-  the project's own configuration, not from network input. Revisit when ESLint moves to a
-  patched `minimatch`.
-- Resolved (2026-11-21): `fast-xml-parser` is on 5.12.1 and the lockfile resolves `hono` and
-  `@hono/node-server` to patched releases. The MCP server speaks stdio and the bridge does not
-  import `hono`, so the HTTP advisories were not reachable in any case.
-- Resolved (2026-11-23): `puppeteer-core` 25 no longer pulls `extract-zip`, `basic-ftp` or zod 3.x.
-- Accepted, development only: `glob` and `minimatch` under `c8` (coverage tooling). They run in our
-  test runs, not in the published CLI.
+- Fixed in the lockfile (2026-12-05): `cross-spawn` 7.1.0 (critical GHSA-ghv9-86vm-4v8m and high
+  GHSA-m6qr-m48x-3xhh) and `ws` 8.23.1 under `ink` (high GHSA-37g9-w4hg-h9qr, development only).
+  `pnpm update` took them within the existing version ranges, with no override.
+- Accepted until the release-age window passes: `cross-spawn` GHSA-w3gc-668g-rf8f (high, command
+  injection on Windows when the command is not a plain program name). The fix is 7.1.1, published
+  2026-11-28, and the 7-day release-age policy blocks it until 2026-12-05 23:09 UTC. Reached through
+  `@modelcontextprotocol/sdk` and ESLint. Windows only, and our own process launching uses
+  `node:child_process` and never `cross-spawn`. Run `pnpm update cross-spawn -r` after the window
+  and remove this entry.
+- Accepted: `minimatch` GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (moderate: denial of service
+  through glob amplification, and `minimatch.escape()` output) reach the runtime through ESLint
+  in `@qualitygate/code-analysis` (also `typescript-eslint` and `eslint-plugin-sonarjs`). ESLint 9
+  requires `minimatch` 3.x, the patched line (11.x) is a different major, and the policy forbids
+  dependency overrides. Patterns come from the project's own configuration, not from network input.
+  Revisit when ESLint moves to a patched `minimatch`.
+- Accepted: `minimatch` GHSA-3924-r96c-gp9w (low, cache-key weighting in the shared matcher) comes
+  from `lighthouse` (11.0.9 in the lockfile; the fix is 11.0.10, published 2026-11-30, so the
+  release-age policy blocks it until 2026-12-07 19:39 UTC). It affects cache accounting only, not correctness or confidentiality. Picked up by
+  the next `pnpm update` after the window.
+- Accepted, development only: `glob` GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g (moderate, `ignore`
+  pattern handling) and `minimatch` under `c8` (coverage tooling). They run in our test runs, not in
+  the published CLI, and the patterns are ours.
 - Accepted, desktop shell: `glib` 0.18 (an unsound iterator) comes from the GTK 3 bindings that
   Tauri 2 uses on Linux only. The Linux build is not shipped; the macOS and Windows builds do
-  not link it. Revisit when Tauri moves to GTK 4 bindings.
+  not link it. Revisit when Tauri moves to GTK 4 bindings. `pnpm audit` does not cover Cargo;
+  `cargo audit` has not been run on this machine (unverified).
+- Resolved earlier: `zod` 4.6.7, `pnpm` 11.28.9, `fast-xml-parser` 5.12.1, `hono` and
+  `@hono/node-server` patched, `puppeteer-core` 25 without `extract-zip`, `basic-ftp` or zod 3.x.
 
 These are re-checked on each release; the 7-day release-age policy applies to every upgrade.
 

@@ -44,3 +44,20 @@ Both matter when the source graph intentionally delays newly published versions.
 Live Cursor/Codex editor sessions, live Ollama/vLLM inference and native Windows
 process cleanup remain outside the verified support matrix. See
 [environments](ENVIRONMENTS.md) and [integrations](INTEGRATIONS.md) for exact limits.
+
+## Publishing to npm
+
+Publishing is done by `.github/workflows/release.yml`, never by hand. It starts only when a tag
+matching `v*.*.*` is pushed; no branch push, pull request or manual run can start it.
+
+1. Merge the release branch into `main` and wait for CI to pass.
+2. Make sure the repository secret `NPM_TOKEN` (an npm automation token for `qualitygate-toolbox`) exists.
+3. Create and push the tag that matches `package.json`, for example `v0.2.0`.
+
+The job refuses to run unless the tag equals `v<package.json version>` and the tagged commit is on
+`main`. It then runs `pnpm check` and `pnpm verify:package`, points `repository` in `package.json` at the
+running repository (the provenance statement must match it), packs the tarball and runs
+`npm publish --provenance --access public` on that tarball from outside the checkout (`devEngines` makes
+npm refuse to run inside it). Dry-run locally with `pnpm pack --pack-destination <dir>` and
+`npm publish <dir>/qualitygate-toolbox-<version>.tgz --dry-run` from `<dir>`; do not run a real publish by hand.
+The workflow has not run yet, so its first run is unverified.
