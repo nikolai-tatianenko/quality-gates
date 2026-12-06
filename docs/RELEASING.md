@@ -40,6 +40,9 @@ The configured CI covers checks/coverage, analyzer and CLI tarballs, and the Rea
 browser workflow. `pnpm smoke` uses the source workspace's age-checked lockfile;
 `verify:package` tests the consumer installation's separately resolved graph.
 Both matter when the source graph intentionally delays newly published versions.
+The 7-day `minimumReleaseAge` must not be lowered. The only allowed early
+installs are exact-version security-fix exceptions documented in
+[SECURITY.md](../SECURITY.md).
 
 Live Cursor/Codex editor sessions, live Ollama/vLLM inference and native Windows
 process cleanup remain outside the verified support matrix. See

@@ -132,6 +132,26 @@ vulnerability details. There is no guaranteed response time for this project.
 The STRIDE analysis for the CLI, dashboard, tunnel share, CI publishers and plugin loading is in
 [docs/threat-model/](docs/threat-model/README.md).
 
+## Release-age policy
+
+New registry versions, including transitives, must be at least seven days old
+(`minimumReleaseAge: 10080` minutes and `minimumReleaseAgeStrict: true` in
+`pnpm-workspace.yaml`). Do not lower that threshold.
+
+A version may be listed under `minimumReleaseAgeExclude` only when all of these
+are true:
+
+- it is an exact version (`package@version`; pnpm 10.19 and later, including the
+  repository's pnpm 11.28.9, accept exact versions and `||` unions, and reject
+  ranges such as `^`, `~` or `>=`);
+- it fixes a published advisory (GHSA or CVE) that reaches this repository;
+- the entry has a comment with the reason, the advisory link, and the date it
+  was added.
+
+Remove the entry once that version is older than seven days. Do not use a
+name-only exclude, a version range, a dependency override, or an exception for a
+package that does not fix an advisory that affects us.
+
 ## Known dependency advisories
 
 `pnpm audit --prod` (2026-12-05) reports 4 advisories (1 high, 2 moderate, 1 low); `pnpm audit` adds

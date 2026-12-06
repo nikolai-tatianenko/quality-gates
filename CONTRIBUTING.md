@@ -11,8 +11,12 @@ the matching engine/version settings in `pnpm-workspace.yaml`.
 Use pnpm 11.28.9 for checkout installs and scripts. Native developer-engine checks
 and a local preinstall guard enforce it; the checks are repository-scoped.
 New registry dependency versions must be at least seven days old, including
-transitives. Do not bypass the cutoff with overrides/exclusions to make an install
-pass: select an eligible compatible version and regenerate/review the lockfile.
+transitives. Do not bypass the cutoff with overrides or exclusions to make an
+install pass, except for the narrow security-fix exception in
+[SECURITY.md](SECURITY.md): an exact `package@version` that fixes a published
+advisory that reaches this repository, recorded with a reason, advisory link and
+date, and removed once the version is older than seven days. Otherwise select an
+eligible compatible version and regenerate/review the lockfile.
 
 ```sh
 nvm install
