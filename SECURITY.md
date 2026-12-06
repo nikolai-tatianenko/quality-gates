@@ -154,31 +154,30 @@ package that does not fix an advisory that affects us.
 
 ## Known dependency advisories
 
-`pnpm audit --prod` (2026-12-05) reports 4 advisories (1 high, 2 moderate, 1 low); `pnpm audit` adds
+`pnpm audit --prod` (2026-12-05) reports 2 advisories (both moderate); `pnpm audit` adds
 two dev-only moderate ones from `glob`. Every one is listed here.
 
-- Fixed in the lockfile (2026-12-05): `cross-spawn` 7.1.0 (critical GHSA-ghv9-86vm-4v8m and high
-  GHSA-m6qr-m48x-3xhh) and `ws` 8.23.1 under `ink` (high GHSA-37g9-w4hg-h9qr, development only).
-  `pnpm update` took them within the existing version ranges, with no override.
-- Accepted until the release-age window passes: `cross-spawn` GHSA-w3gc-668g-rf8f (high, command
-  injection on Windows when the command is not a plain program name). The fix is 7.1.1, published
-  2026-11-28, and the 7-day release-age policy blocks it until 2026-12-05 23:09 UTC. Reached through
-  `@modelcontextprotocol/sdk` and ESLint. Windows only, and our own process launching uses
-  `node:child_process` and never `cross-spawn`. Run `pnpm update cross-spawn -r` after the window
-  and remove this entry.
+- Fixed in the lockfile (2026-12-05): `cross-spawn` 7.1.2 (high GHSA-w3gc-668g-rf8f; 7.1.1 was
+  the first patched release; 7.1.2 is a follow-up Windows path fix). 7.1.1 was published
+  2026-11-28 23:09 UTC and 7.1.2 on 2026-11-29 03:57 UTC, so both were already older than seven
+  days and needed no release-age exception. Earlier the same day the lockfile took `cross-spawn`
+  7.1.0 (critical GHSA-ghv9-86vm-4v8m and high GHSA-m6qr-m48x-3xhh) and `ws` 8.23.1 under `ink`
+  (high GHSA-37g9-w4hg-h9qr, development only). `pnpm update` took them within the existing
+  version ranges, with no override.
+- Fixed in the lockfile (2026-12-05): `minimatch` 11.0.10 (low GHSA-3924-r96c-gp9w, reached
+  through `lighthouse` and `glob` 14). 11.0.10 was published 2026-11-30 19:39 UTC, so it is
+  listed as `minimatch@11.0.10` under `minimumReleaseAgeExclude` until 2026-12-07 19:39 UTC;
+  remove that entry after the window. No override.
 - Accepted: `minimatch` GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (moderate: denial of service
-  through glob amplification, and `minimatch.escape()` output) reach the runtime through ESLint
-  in `@qualitygate/code-analysis` (also `typescript-eslint` and `eslint-plugin-sonarjs`). ESLint 9
-  requires `minimatch` 3.x, the patched line (11.x) is a different major, and the policy forbids
-  dependency overrides. Patterns come from the project's own configuration, not from network input.
-  Revisit when ESLint moves to a patched `minimatch`.
-- Accepted: `minimatch` GHSA-3924-r96c-gp9w (low, cache-key weighting in the shared matcher) comes
-  from `lighthouse` (11.0.9 in the lockfile; the fix is 11.0.10, published 2026-11-30, so the
-  release-age policy blocks it until 2026-12-07 19:39 UTC). It affects cache accounting only, not correctness or confidentiality. Picked up by
-  the next `pnpm update` after the window.
-- Accepted, development only: `glob` GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g (moderate, `ignore`
-  pattern handling) and `minimatch` under `c8` (coverage tooling). They run in our test runs, not in
-  the published CLI, and the patterns are ours.
+  through glob amplification, and `minimatch.escape()` output) remain on `minimatch` 9.0.9 and
+  10.2.6. They reach the runtime through `eslint-plugin-sonarjs` and an older `typescript-eslint`
+  in `@qualitygate/code-analysis`, and the development graph through `c8`. The patched line is
+  11.x, a different major, and the policy forbids dependency overrides. Patterns come from the
+  project's own configuration, not from network input. Revisit when those packages move to a
+  patched `minimatch`.
+- Accepted, development only: `glob` GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g (moderate,
+  `ignore` pattern handling) on `glob` 13.0.7 under `c8` (coverage tooling). They run in our
+  test runs, not in the published CLI, and the patterns are ours.
 - Accepted, desktop shell: `glib` 0.18 (an unsound iterator) comes from the GTK 3 bindings that
   Tauri 2 uses on Linux only. The Linux build is not shipped; the macOS and Windows builds do
   not link it. Revisit when Tauri moves to GTK 4 bindings. `pnpm audit` does not cover Cargo;
@@ -186,7 +185,8 @@ two dev-only moderate ones from `glob`. Every one is listed here.
 - Resolved earlier: `zod` 4.6.7, `pnpm` 11.28.9, `fast-xml-parser` 5.12.1, `hono` and
   `@hono/node-server` patched, `puppeteer-core` 25 without `extract-zip`, `basic-ftp` or zod 3.x.
 
-These are re-checked on each release; the 7-day release-age policy applies to every upgrade.
+These are re-checked on each release. The 7-day release-age policy applies to every upgrade,
+except the exact-version security-fix exceptions described above.
 
 ## Licences
 
