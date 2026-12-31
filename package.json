@@ -28,7 +28,7 @@
     "dashboard": "node --import tsx packages/dashboard/src/cli.ts",
     "build:dashboard": "node packages/dashboard/build.mjs",
     "verify:release": "node scripts/verify-release.mjs",
-    "preinstall": "node -e \"if(!(process.env.npm_config_user_agent||'').startsWith('pnpm/12.30.1 ')){console.error('Use pnpm 12.30.1');process.exit(1)}\" && node scripts/require-pnpm.mjs",
+    "preinstall": "node scripts/require-pnpm.mjs",
     "dev:ui": "node --import tsx scripts/dashboard-portless.ts",
     "smoke:portless": "node scripts/portless-smoke.mjs",
     "verify:hooks": "node scripts/verify-hooks.mjs"
