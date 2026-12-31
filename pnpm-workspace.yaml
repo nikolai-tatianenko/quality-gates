@@ -8,3 +8,8 @@ saveExact: true
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
 pmOnFail: error
+minimumReleaseAgeExclude:
+  - "@nikolai-tatianenko/*"
+minimumReleaseAgeIgnoreMissingTime: false
+registries:
+  "@nikolai-tatianenko": https://npm.pkg.github.com/
