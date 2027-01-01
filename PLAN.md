@@ -1,5 +1,11 @@
 # Quality Gates production plan
 
+## Evidence Vault · Studio Brain #75
+
+- [x] [web] [model:working] Opt-in CLI run hook through the Studio SDK. Keep the filesystem report, decision, exit code and stdout contract. Publish only PASS/BLOCK with source metadata. Adapter test passed in isolation.
+- [ ] [local] [model:working] work.dot on both Macs — follow Studio Brain docs/evidence-vault.md. Set STUDIO_EVIDENCE_CLIENT to the absolute trusted Studio packages/studio-runtime/vault/client.mjs path. Run the project gate with and without the hook on the same clean revision. Check JSONL and exit codes, confirm the receipt on the other Mac, repeat offline. Record run IDs, host aliases and SHA. Never publish raw output or credentials.
+- [ ] [local] [model:working] Run pnpm check and exercise the packaged CLI in this checkout.
+
 ## Production checklist · 31 Dec 2026
 
 Working branch `features/dec31` from `main@1e4de1c800`. Integrated reviews [#20](https://github.com/nikolai-tatianenko/quality-gates/pull/20), [#21](https://github.com/nikolai-tatianenko/quality-gates/pull/21).
