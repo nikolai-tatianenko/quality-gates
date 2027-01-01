@@ -151,6 +151,7 @@ export const gateDataSchema = z.object({
   exitCode: z.number().int().nullable(), output: z.string(),
   findings: z.array(findingSchema).default([]), rawReport: z.string().optional(), error: z.string().optional(),
   artifacts: z.array(z.string()).default([]),
+  failureMedia: z.array(z.number().int().nonnegative()).optional(),
   /** The command ran out of time; `error` carries the message. */
   timedOut: z.boolean().optional(), counts: countsSchema.optional(),
 }).strict();
@@ -160,6 +161,7 @@ export const gateResultSchema = z.object({
   outputTail: z.string(), errors: z.array(z.string()), evidencePath: z.string().optional(),
   reportPath: z.string().optional(), findings: z.array(findingSchema).default([]),
   artifacts: z.array(z.string()).default([]),
+  failureMedia: z.array(z.number().int().nonnegative()).optional(),
   counts: countsSchema.optional(),
   /** Why the gate did not run: a dependency did not pass. */
   skipped: z.string().optional(),

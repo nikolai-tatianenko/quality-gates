@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import type { Context, GatePlugin, ParserPlugin } from '../../../plugin-sdk/src/index.js';
 import { message, type GateData, type GateSpec } from '../../../protocol/src/index.js';
@@ -78,11 +79,15 @@ export function commandPlugin(cwd: string, parsers: Record<string, ParserPlugin>
     const captured = await captureCommand(cwd, spec, secretive ? { ...context, log: undefined } : context, { withTail: !secretive });
     if (!spec.report && !spec.artifacts) return { exitCode: captured.exitCode, output: captured.output, error: captured.error, ...(captured.timedOut ? { timedOut: true } : {}) };
     const data: GateData = { exitCode: captured.exitCode, output: secretive ? WITHHELD : captured.output, error: captured.error, artifacts: [] };
-    if (spec.report && (!captured.error || captured.timedOut)) await applyReport(spec, data, { cwd, parsers, startedAt, output: captured.output });
+    const selection = spec.report && (!captured.error || captured.timedOut)
+      ? await applyReport(spec, data, { cwd, parsers, startedAt, output: captured.output }) : undefined;
     if (captured.timedOut) markTimeout(data, captured.error!);
     if (spec.artifacts) {
       const { files, truncated } = await expandArtifacts(cwd, spec.artifacts, DEFAULT_LIMITS, startedAt);
+      const offset = data.artifacts!.length;
       data.artifacts!.push(...files);
+      if (selection && !secretive) data.failureMedia = files.flatMap((file, index) =>
+        (selection === 'gate' || selection.has(resolve(file))) && /\.(png|mp4|webm)$/i.test(file) ? [offset + index] : []);
       if (truncated) data.output += `\n[artifacts truncated: limit ${DEFAULT_LIMITS.maxFiles} files / ${DEFAULT_LIMITS.maxBytes / 1024 / 1024} MB]\n`;
     }
     return data;
@@ -121,5 +126,8 @@ async function applyReport(spec: GateSpec, data: GateData, { cwd, parsers, start
     data.counts = parser.count?.(read.raw);
     if (!parser.secrets) data.artifacts!.push(read.absolutePath);
     if (data.exitCode === 0 && data.findings.some(finding => finding.severity === 'error')) data.error = `Gate ${spec.id} exited 0 but report contains failures`;
+    if (!parser.secrets && (data.exitCode !== 0 || data.error)) {
+      return parser.failedAttachments?.(read.raw, cwd, data.counts);
+    }
   } catch (cause) { data.error = `Invalid ${format} report: ${message(cause)}`; }
 }

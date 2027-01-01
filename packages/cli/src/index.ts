@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { publishEvidence } from './evidence.js';
+import { publishEvidence, publishFailureEvidence } from './evidence.js';
 import { writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -155,8 +155,10 @@ try {
       result = command === 'run' ? await execute(configPath, controller.signal, only.length ? only : undefined, { changed, cache, onProgress: jsonl ? progress : view?.onProgress, onWarning: view && (text => warnings.push(text)) }) : await getRun(configPath, positional[0]);
       view?.stop(result);
     } finally { view?.stop(); for (const text of warnings) process.stderr.write(text); }
-    if (command === 'run' && !controller.signal.aborted)
+    if (command === 'run' && !controller.signal.aborted) {
       await publishEvidence(dirname(resolve(configPath)), result.decision, process.env.STUDIO_EVIDENCE_CLIENT, console.error, result.runId);
+      await publishFailureEvidence(dirname(resolve(configPath)), result);
+    }
     if (jsonl) finish(result);
     else if (json) process.stdout.write(jsonReporter.render(result));
     else {

@@ -36,6 +36,8 @@ export const junit: ParserPlugin = { id: 'junit', apiVersion: 1, kind: 'parser',
     return [{ gateId, severity: 'error' as const, message: `${name}: ${detail}`, ...locate(testcase, stack, cwd) }];
   });
 },
+// JUnit has no portable attachment links. Use a separate artifact directory per Maestro flow.
+failedAttachments(_raw, _cwd, counts) { return counts?.failed ? 'gate' : undefined; },
 count(raw) {
   const cases = collect(parseXml(raw), 'testcase');
   const failed = cases.filter(item => item['failure'] !== undefined || item['error'] !== undefined).length;

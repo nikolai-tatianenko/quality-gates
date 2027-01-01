@@ -31,3 +31,6 @@ export async function publishDecision(
       !/^[a-zA-Z0-9._/-]{1,512}$/.test(key)) throw Error('Invalid receipt');
   return { state, key };
 }
+
+export { publishFailures, type FailureSink, type FailurePolicy, type FailureRun, type FailureFile, type EvidenceKind } from './failures.js';
+export { destination, policyFrom } from './destinations.js';

@@ -15,7 +15,8 @@ export function App({ session }: { session: Session }) {
   useEffect(() => { void session.finished.then(() => exit()); }, [session, exit]);
   useInput((input, key) => session.key({ input, up: key.upArrow, down: key.downArrow, enter: key.return, escape: key.escape, ctrlC: key.ctrl && input === 'c' }));
   // The clock tick above re-renders every 250 ms, so a resized terminal is picked up without a resize listener.
-  const width = Math.max(20, (stdout.columns || 80) - 2);
+  const columns = 'columns' in stdout && typeof stdout.columns === 'number' ? stdout.columns : 80;
+  const width = Math.max(20, (columns || 80) - 2);
   const header = headerView(state, session.root);
   const selected = state.selected === undefined ? undefined : state.rows[state.selected];
   return (

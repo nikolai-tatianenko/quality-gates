@@ -1,10 +1,16 @@
 # Quality Gates production plan
 
+## Failure evidence · [host policy and setup](docs/FAILURE_EVIDENCE.md)
+
+- [x] [web] [model:working] Extend the EvidencePublisher plugin with opt-in failure reports, Playwright JSON attachments and Maestro JUnit gate media. Keep local results, JSONL and exit codes independent of the destination.
+- [x] [web] [model:working] Standalone CLI with Chromium failure and synthetic mobile fixture. Verify PNG, WebM, MP4 and summary in a folder and Miniflare R2. Confirm no PASS export and unavailable sink behavior.
+- [ ] [local] [model:working] Run an actual Maestro flow on a simulator or device. Verify failure video finalization and compare file digests against private cloud storage. Confirm Studio plus direct video routing on both Macs.
+
 ## Evidence Vault · Studio Brain #75
 
 - [x] [web] [model:working] Reusable EvidencePublisher contract in packages/plugins/evidence. CLI owns host selection and stderr only. Keep new providers independent of project YAML, product UIs and raw logs.
 
-- [x] [web] [model:working] Opt-in CLI run hook through the Studio SDK. Keep the filesystem report, decision, exit code and stdout contract. Publish only PASS/BLOCK with source metadata. Adapter test passed in isolation.
+- [x] [web] [model:working] Opt-in CLI run hook through the Studio SDK. Keep the filesystem report, decision, exit code and stdout contract. The independent decision hook sends PASS/BLOCK with source metadata. Adapter test passed in isolation.
 - [ ] [local] [model:working] work.dot on both Macs — follow Studio Brain docs/evidence-vault.md. Set STUDIO_EVIDENCE_CLIENT to the absolute trusted Studio packages/studio-runtime/vault/client.mjs path. Run the project gate with and without the hook on the same clean revision. Check JSONL and exit codes, confirm the receipt on the other Mac, repeat offline. Record run IDs, host aliases and SHA. Never publish raw output or credentials.
 - [ ] [local] [model:working] Run pnpm check and exercise the packaged CLI in this checkout.
 
