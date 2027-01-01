@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { publishEvidence, publishFailureEvidence } from './evidence.js';
 import { writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +24,9 @@ import { historyCommand, pruneCommand, trendsCommand } from './history.js';
 import { listCommand, doctorCommand } from './doctor.js';
 import { readTrends } from '../../core/src/history.js';
 import { readReport, renderMarkdown, renderSarif, publishDescription, exportReport, publishStatus, publishComment, notifySlack } from '../../ci/src/index.js';
+import { progress, finish } from './events.js';
 const args = process.argv.slice(2);
+const jsonl = args.includes('--jsonl');
 const json = args.includes('--json');
 const write = args.includes('--write');
 const changed = args.includes('--changed');
@@ -45,7 +48,7 @@ try {
   const valueFlags = ['--config', '--client', '--provider', '--model', '--base-url', '--prompt', '--api-key-env', '--max-turns', '--timeout-ms', '--input', '--output', '--repository', '--number', '--head', '--api-url', '--token-env', '--out', '--report-url', '--head-repository', '--author', '--webhook-env', '--from', '--limit', '--port', '--since', '--decision', '--baseline', '--keep'];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    if (arg === '--json') continue;
+    if (arg === '--json' || arg === '--jsonl') continue;
     if (arg === '--write' || arg === '--changed' || arg === '--cache' || arg === '--no-gitignore' || arg === '--sarif' || arg === '--no-live' || arg === '--revoke-all' || arg === '--allow-dirty' || arg === '--all') continue;
     if (arg === '--help' || arg === '-h') { help = true; continue; }
     if (valueFlags.includes(arg) || arg === '--gate' || arg === '--only' || arg === '--plugin' || arg === '--origin') {
@@ -58,6 +61,7 @@ try {
     if (arg.startsWith('-')) throw new Error(`Unknown option: ${arg}`);
     if (!command) command = arg; else positional.push(arg);
   }
+  if (jsonl && (command !== 'run' || json)) throw new Error('--jsonl requires run and excludes --json');
   const configPath = values.get('--config') || '.qualitygate.yml';
   const entry = fileURLToPath(import.meta.url);
   const validFlags: Record<string, string[]> = {
@@ -86,7 +90,7 @@ try {
   if (help || args.length === 0) {
     const help = 'Usage: qualitygate init [URL...] [--config <path>] [--json]\n'
       + '       qualitygate setup [--config <path>] [--from <gates.json|gates.mjs>] [--plugin <package>...] [--no-gitignore] [--json]\n'
-      + '       qualitygate run [--config <path>] [--gate|--only <id>...] [--changed] [--cache] [--no-live] [--json]\n'
+      + '       qualitygate run [--config <path>] [--gate|--only <id>...] [--changed] [--cache] [--no-live] [--json | --jsonl]\n'
       + '       qualitygate fix [--config <path>] [--gate <id>...] [--allow-dirty] [--json]\n'
       + '       qualitygate visual approve <name>|--all [--config <path>] [--json]   (optional visual-regression plugin)\n'
       + '       qualitygate ui [--config <path>]\n'
@@ -144,14 +148,19 @@ try {
     console.log(await pruneCommand(configPath, z.coerce.number().int().min(1).parse(values.get('--keep')), json));
   } else if (command === 'run' || command === 'inspect') {
     if ((command === 'run' && positional.length) || positional.length > 1) throw new Error(`${command}: unexpected arguments`);
-    const view = command === 'run' && liveEnabled(process.stdout, process.env, { noLive, json }) ? liveView(process.stdout) : undefined;
+    const view = command === 'run' && !jsonl && liveEnabled(process.stdout, process.env, { noLive, json }) ? liveView(process.stdout) : undefined;
     let result;
     const warnings: string[] = [];
     try {
-      result = command === 'run' ? await execute(configPath, controller.signal, only.length ? only : undefined, { changed, cache, onProgress: view?.onProgress, onWarning: view && (text => warnings.push(text)) }) : await getRun(configPath, positional[0]);
+      result = command === 'run' ? await execute(configPath, controller.signal, only.length ? only : undefined, { changed, cache, onProgress: jsonl ? progress : view?.onProgress, onWarning: view && (text => warnings.push(text)) }) : await getRun(configPath, positional[0]);
       view?.stop(result);
     } finally { view?.stop(); for (const text of warnings) process.stderr.write(text); }
-    if (json) process.stdout.write(jsonReporter.render(result));
+    if (command === 'run' && !controller.signal.aborted) {
+      await publishEvidence(dirname(resolve(configPath)), result.decision, process.env.STUDIO_EVIDENCE_CLIENT, console.error, result.runId);
+      await publishFailureEvidence(dirname(resolve(configPath)), result);
+    }
+    if (jsonl) finish(result);
+    else if (json) process.stdout.write(jsonReporter.render(result));
     else {
       if (command === 'run') console.log(`Project root: ${dirname(resolve(configPath))}`);
       printRun(result);
@@ -263,6 +272,6 @@ try {
   } else throw new Error(`Unknown command: ${command}`);
 } catch (error) {
   const result = cliErrorSchema.parse({ schemaVersion: 1, execution: controller.signal.aborted ? 'interrupted' : 'error', errors: [message(error)] });
-  if (json) console.log(JSON.stringify(result)); else console.error(`QualityGate: ${result.errors.join('\n')}`);
+  if (jsonl) console.log(JSON.stringify({ kind: "error", ...result })); else if (json) console.log(JSON.stringify(result)); else console.error(`QualityGate: ${result.errors.join('\n')}`);
   process.exitCode = controller.signal.aborted ? 130 : 2;
 } finally { process.removeListener('SIGINT', interrupt); process.removeListener('SIGTERM', interrupt); }

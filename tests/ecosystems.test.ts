@@ -83,7 +83,8 @@ test('maestro needs a flows folder with an appId and prefers .maestro', async ()
   const flow = 'appId: com.example.app\n---\n- launchApp\n';
   const [hidden] = (await detect(maestro, { '.maestro/login.yaml': flow, 'flows/other.yaml': flow }))!;
   assert.equal(hidden!.id, 'e2e-mobile');
-  assert.equal(hidden!.run, 'mkdir -p .qualitygate/maestro && maestro test --format junit --output .qualitygate/maestro/report.xml .maestro');
+  assert.equal(hidden!.run, 'mkdir -p .qualitygate/maestro && maestro test --format junit --output .qualitygate/maestro/report.xml --test-output-dir .qualitygate/maestro/media .maestro');
+  assert.deepEqual(hidden!.artifacts, ['.qualitygate/maestro/media/**/*.png', '.qualitygate/maestro/media/**/*.mp4']);
   assert.deepEqual(hidden!.report, { format: 'junit', path: '.qualitygate/maestro/report.xml' });
   assert.equal(hidden!.timeoutMs, 900000);
   const [plain] = (await detect(maestro, { 'flows/a.yml': flow }))!;

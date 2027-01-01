@@ -45,6 +45,7 @@ export async function executeGate(spec: GateSpec, index: number, env: Environmen
         if (!env.storage.copy) break;
         item.artifacts.push(await env.storage.copy(env.directory, `gate-${index + 1}-${spec.id}-artifact-${k + 1}-${basename(source)}`, source));
       }
+      if (data.failureMedia !== undefined) item.failureMedia = data.failureMedia.filter(i => i < item.artifacts.length);
       if (data.rawReport !== undefined) item.reportPath = await env.storage.write(env.directory, `gate-${index + 1}-${spec.id}.json`, data.rawReport);
     }
     item.findings = item.findings.map(finding => ({ ...finding, evidencePath: item.reportPath ?? item.evidencePath }));
