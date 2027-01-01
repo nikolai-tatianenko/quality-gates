@@ -2,6 +2,8 @@
 
 ## Evidence Vault · Studio Brain #75
 
+- [x] [web] [model:working] Reusable EvidencePublisher contract in packages/plugins/evidence. CLI owns host selection and stderr only. Keep new providers independent of project YAML, product UIs and raw logs.
+
 - [x] [web] [model:working] Opt-in CLI run hook through the Studio SDK. Keep the filesystem report, decision, exit code and stdout contract. Publish only PASS/BLOCK with source metadata. Adapter test passed in isolation.
 - [ ] [local] [model:working] work.dot on both Macs — follow Studio Brain docs/evidence-vault.md. Set STUDIO_EVIDENCE_CLIENT to the absolute trusted Studio packages/studio-runtime/vault/client.mjs path. Run the project gate with and without the hook on the same clean revision. Check JSONL and exit codes, confirm the receipt on the other Mac, repeat offline. Record run IDs, host aliases and SHA. Never publish raw output or credentials.
 - [ ] [local] [model:working] Run pnpm check and exercise the packaged CLI in this checkout.
